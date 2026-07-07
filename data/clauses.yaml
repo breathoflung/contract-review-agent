@@ -1,0 +1,386 @@
+# CUAD 合同条款类别配置
+# 参照 shopkeeper-agent 的 MetaConfig 模式：
+#   每个条款 = 一个 ClauseEntity
+#   短描述 → BM25 精确匹配 (sparse retrieval)
+#   富描述 → BGE-M3 语义匹配 (dense retrieval)
+#   aliases → 用户可能用的别名，每个别名独立生成向量点 (多语义入口)
+#   keywords → 检索时的高权重关键词，提升精确召回
+#   category → 条款大类，用于 metadata filter
+
+clauses:
+  - name: "Document Name"
+    short_desc: "The name of the agreement"
+    rich_desc: >
+      合同名称。协议的正式标题，通常在文档第一行或标题块。
+      The formal title of this agreement. Found in the document header,
+      first line, or title block. Examples: Master Services Agreement,
+      Software License Agreement, Distribution Agreement.
+    aliases: [contract name, agreement title, document title, heading]
+    keywords: [agreement, title, between]
+    category: meta
+
+  - name: "Parties"
+    short_desc: "The parties to the agreement"
+    rich_desc: >
+      签约各方。出现在合同开头的序言部分。Look for: by and between
+      Party A and Party B. The parties entering into this agreement.
+      Found in the preamble after 'by and between', 'entered into by'.
+    aliases: [counterparties, signatories, contracting parties, party]
+    keywords: [between, party, herein, hereinafter referred to as]
+    category: meta
+
+  - name: "Agreement Date"
+    short_desc: "The date the agreement was signed"
+    rich_desc: >
+      合同签署日期。Look for: dated as of, made this day of,
+      effective as of, signature block dates, as of the date.
+    aliases: [signing date, execution date, dated, date of agreement]
+    keywords: [dated, day of, as of]
+    category: meta
+
+  - name: "Effective Date"
+    short_desc: "The effective date of the agreement"
+    rich_desc: >
+      合同生效日期。Look for: effective as of, shall commence on,
+      takes effect on. May differ from signing date. The date when
+      agreement terms become legally effective.
+    aliases: [commencement date, start date, effective as of]
+    keywords: [effective, commence, take effect, term shall begin]
+    category: meta
+
+  - name: "Expiration Date"
+    short_desc: "The expiration date of the agreement"
+    rich_desc: >
+      合同到期日期。Look for: shall expire on, terminates on,
+      initial term of X years ending, continue until, end date.
+    aliases: [termination date, expiry date, end date, end of term]
+    keywords: [expire, terminate, end of, initial term, continue until]
+    category: meta
+
+  - name: "Renewal Term"
+    short_desc: "Renewal term of the agreement"
+    rich_desc: >
+      自动续约条款。Look for: automatically renew, successive terms,
+      renewal periods, extend for additional terms, shall be renewed.
+    aliases: [auto renewal, extension, renew automatically, renewal period]
+    keywords: [renew, renewal, successive, extend, additional term]
+    category: term
+
+  - name: "Notice Period To Terminate Renewal"
+    short_desc: "Notice period to terminate renewal"
+    rich_desc: >
+      终止续约的通知期限。Look for: written notice of non-renewal,
+      X days prior to expiration, notice to terminate renewal.
+    aliases: [non-renewal notice, termination notice, cancellation notice]
+    keywords: [notice, prior to, non-renewal, days before expiration]
+    category: term
+
+  - name: "Governing Law"
+    short_desc: "Governing law of the agreement"
+    rich_desc: >
+      管辖法律条款。规定合同受哪个州/国家的法律管辖。
+      Look for: governed by the laws of, construed in accordance with,
+      subject to law of Delaware, New York law, California law.
+    aliases: [choice of law, applicable law, jurisdiction, venue]
+    keywords: [governed by, construed, laws of, state of, courts of]
+    category: legal
+
+  - name: "Most Favored Nation"
+    short_desc: "Most favored nation clause"
+    rich_desc: >
+      最惠客户条款 (MFN)。保证一方获得的条件不低于任何第三方。
+      Look for: most favored nation, most favored customer, MFN,
+      no less favorable than, pricing parity, terms no worse than.
+    aliases: [MFN, most favored customer, pricing parity, best price]
+    keywords: [favored nation, favored customer, MFN, less favorable, parity]
+    category: commercial
+
+  - name: "Non-Compete"
+    short_desc: "Non-compete clause"
+    rich_desc: >
+      竞业限制条款。禁止一方从事竞争性活动。
+      Look for: shall not compete, prohibited from competing,
+      refrain from engaging in competitive activities, non-competition.
+    aliases: [non-competition, covenant not to compete, compete restriction]
+    keywords: [compete, competing, competitive, competition, competitor]
+    category: restrictive
+
+  - name: "Exclusivity"
+    short_desc: "Exclusivity clause"
+    rich_desc: >
+      排他性交易条款。Look for: exclusive rights, sole distributor,
+      shall not purchase from others, exclusive supplier, exclusive dealing.
+    aliases: [exclusive dealing, sole source, exclusive distributor, exclusive rights]
+    keywords: [exclusive, sole, only, shall not purchase from]
+    category: restrictive
+
+  - name: "No-Solicit Of Customers"
+    short_desc: "No-solicit of customers clause"
+    rich_desc: >
+      禁止招揽客户条款。Look for: shall not solicit customers,
+      no solicitation of clients, shall not contact customers.
+    aliases: [non-solicitation of customers, customer non-solicit]
+    keywords: [solicit, solicitation, customer, client, solicit]
+    category: restrictive
+
+  - name: "Competitive Restriction Exception"
+    short_desc: "Competitive restriction exception"
+    rich_desc: >
+      竞争限制例外情形。Look for: notwithstanding the foregoing,
+      shall not apply to, exception to competitive restrictions.
+    aliases: [exception to non-compete, carve-out, restriction exception]
+    keywords: [notwithstanding, exception, shall not apply, carve out]
+    category: restrictive
+
+  - name: "No-Solicit Of Employees"
+    short_desc: "No-solicit of employees clause"
+    rich_desc: >
+      禁止招揽员工条款。Look for: shall not hire employees,
+      no solicitation of personnel, non-solicitation of employees.
+    aliases: [non-solicitation of employees, employee non-solicit, no poaching]
+    keywords: [solicit, employee, personnel, hire, solicit]
+    category: restrictive
+
+  - name: "Non-Disparagement"
+    short_desc: "Non-disparagement clause"
+    rich_desc: >
+      禁止贬损条款。Look for: shall not disparage, refrain from
+      negative comments, no public criticism, shall not make negative statements.
+    aliases: [no disparagement, non-disparage, anti-disparagement]
+    keywords: [disparage, disparagement, negative, criticism, defame]
+    category: restrictive
+
+  - name: "Termination For Convenience"
+    short_desc: "Termination for convenience"
+    rich_desc: >
+      无因终止权条款。Look for: terminate for convenience,
+      terminate without cause, terminate at will, upon X days notice.
+    aliases: [terminate without cause, convenience termination, at-will termination]
+    keywords: [terminate for convenience, without cause, at will, upon notice]
+    category: term
+
+  - name: "Rofr/Rofo/Rofn"
+    short_desc: "Right of first refusal, first offer, or first negotiation"
+    rich_desc: >
+      优先购买权/优先要约权/优先谈判权。Look for: right of first refusal,
+      right of first offer, ROFR, ROFO, ROFN, preemptive right.
+    aliases: [ROFR, ROFO, ROFN, right of first refusal, right of first offer, 
+      right of first negotiation, preemptive right, pre-emptive right]
+    keywords: [first refusal, first offer, first negotiation, ROFR, ROFO, ROFN]
+    category: rights
+
+  - name: "Change Of Control"
+    short_desc: "Change of control clause"
+    rich_desc: >
+      控制权变更条款。Look for: change of control, merger or acquisition,
+      transfer of ownership, change in controlling interest, consolidation.
+    aliases: [merger clause, acquisition clause, COC, control change]
+    keywords: [change of control, merger, acquisition, consolidation, controlling interest]
+    category: rights
+
+  - name: "Anti-Assignment"
+    short_desc: "Anti-assignment clause"
+    rich_desc: >
+      禁止转让条款。Look for: shall not assign, may not transfer,
+      assignment prohibited, without prior written consent.
+    aliases: [non-assignment, assignment restriction, no assignment]
+    keywords: [assign, assignment, transfer, assignee, assignor]
+    category: restrictive
+
+  - name: "IP Ownership Assignment"
+    short_desc: "IP ownership assignment"
+    rich_desc: >
+      知识产权归属条款。Look for: intellectual property, IP ownership,
+      all rights title and interest, work made for hire, assigns all IP.
+    aliases: [intellectual property, IP assignment, IP rights, patent rights]
+    keywords: [intellectual property, IP, ownership, work made for hire, patent, copyright]
+    category: ip
+
+  - name: "License Grant"
+    short_desc: "License grant"
+    rich_desc: >
+      许可授权条款。Look for: grants a license, hereby grants,
+      non-exclusive license, right to use, licensed to, license to use.
+    aliases: [license rights, grant of license, license terms, right to use]
+    keywords: [license, grant, non-exclusive, right to use, licensed]
+    category: ip
+
+  - name: "Affiliate License-Licensor"
+    short_desc: "Affiliate license of licensor"
+    rich_desc: >
+      许可方关联方许可。Look for: affiliates of licensor, licensor and
+      its affiliates, licensor affiliate rights.
+    aliases: [licensor affiliates, parent company license]
+    keywords: [licensor, affiliate, licensor's affiliate, parent]
+    category: ip
+
+  - name: "Affiliate License-Licensee"
+    short_desc: "Affiliate license of licensee"
+    rich_desc: >
+      被许可方关联方许可。Look for: affiliates of licensee, licensee
+      and its affiliates, may sublicense to affiliates.
+    aliases: [licensee affiliates, sub-license to affiliate]
+    keywords: [licensee, affiliate, sublicense, licensee's affiliate]
+    category: ip
+
+  - name: "Covenant Not To Sue"
+    short_desc: "Covenant not to sue"
+    rich_desc: >
+      不起诉承诺条款。Look for: covenant not to sue, agrees not to assert,
+      shall not bring any action, release of claims.
+    aliases: [non-assertion, promise not to sue, forbearance to sue]
+    keywords: [covenant not to sue, not assert, not bring, release, waive]
+    category: legal
+
+  - name: "Non-Transferable License"
+    short_desc: "Non-transferable license"
+    rich_desc: >
+      不可转让许可条款。Look for: non-transferable, may not sublicense,
+      personal to licensee, cannot be assigned, non-assignable.
+    aliases: [non-transferable, no sublicense, personal license]
+    keywords: [non-transferable, not transferable, sublicense, personal, assignable]
+    category: ip
+
+  - name: "Cap On Liability"
+    short_desc: "Cap on liability"
+    rich_desc: >
+      责任上限条款。限制最高赔偿金额。Look for: liability shall not exceed,
+      cap on liability, maximum aggregate liability, total liability.
+    aliases: [liability cap, limitation of liability, maximum liability]
+    keywords: [liability, cap, exceed, maximum, aggregate, shall not exceed]
+    category: liability
+
+  - name: "Uncapped Liability"
+    short_desc: "Uncapped liability"
+    rich_desc: >
+      无上限责任条款。Look for: no limit shall apply, liability shall be
+      unlimited, cap shall not apply to, unlimited liability.
+    aliases: [unlimited liability, no cap, liability without limit]
+    keywords: [unlimited, uncapped, no limit, shall not apply, unlimited]
+    category: liability
+
+  - name: "Indemnification"
+    short_desc: "Indemnification"
+    rich_desc: >
+      赔偿/补偿条款。Look for: indemnify and hold harmless, shall indemnify,
+      defend indemnify and hold harmless, indemnification obligations.
+    aliases: [indemnity, hold harmless, indemnify, defense obligation]
+    keywords: [indemnify, indemnification, hold harmless, defend, indemnity]
+    category: liability
+
+  - name: "Volume Restriction"
+    short_desc: "Volume restriction"
+    rich_desc: >
+      数量限制条款。Look for: minimum volume, maximum quantity,
+      volume commitment, quantity restriction.
+    aliases: [quantity restriction, volume cap, volume commitment]
+    keywords: [volume, quantity, restriction, minimum, maximum]
+    category: commercial
+
+  - name: "Payment Terms"
+    short_desc: "Payment terms"
+    rich_desc: >
+      付款条款。Look for: payment shall be made, due within X days,
+      net 30, invoice, shall pay, payment schedule.
+    aliases: [payment schedule, fees, pricing, compensation, payment obligations]
+    keywords: [payment, pay, invoice, due, net, fee, price]
+    category: commercial
+
+  - name: "Audit Rights"
+    short_desc: "Audit rights"
+    rich_desc: >
+      审计权条款。Look for: right to audit, shall have the right to
+      inspect, audit rights, books and records.
+    aliases: [inspection right, right to inspect, audit clause]
+    keywords: [audit, inspect, inspection, books, records, examine]
+    category: rights
+
+  - name: "Warranty Duration"
+    short_desc: "Warranty duration"
+    rich_desc: >
+      保修期限条款。Look for: warranty period, warrants for a period of,
+      X-month warranty, warranty term.
+    aliases: [warranty period, guarantee period, warranty term]
+    keywords: [warranty, warrant, guarantee, period of, month warranty]
+    category: commercial
+
+  - name: "Insurance"
+    short_desc: "Insurance"
+    rich_desc: >
+      保险条款。Look for: shall maintain insurance, insurance coverage,
+      general liability, comprehensive general liability.
+    aliases: [insurance coverage, insurance requirement, liability insurance]
+    keywords: [insurance, coverage, general liability, policy, insured]
+    category: commercial
+
+  - name: "Third Party Beneficiary"
+    short_desc: "Third party beneficiary"
+    rich_desc: >
+      第三方受益人条款。Look for: third party beneficiary, intended
+      beneficiary, no third party beneficiaries.
+    aliases: [third party rights, beneficiary clause, intended beneficiary]
+    keywords: [third party beneficiary, intended beneficiary, beneficiary]
+    category: legal
+
+  - name: "Revenue/Profit Sharing"
+    short_desc: "Revenue or profit sharing"
+    rich_desc: >
+      收入/利润分成条款。Look for: revenue share, profit sharing,
+      share of revenue, royalty, percentage of revenue.
+    aliases: [revenue share, profit share, royalty, commission, percentage]
+    keywords: [revenue, profit, sharing, share, royalty, percentage]
+    category: commercial
+
+  - name: "Price Restrictions"
+    short_desc: "Price restrictions"
+    rich_desc: >
+      价格限制条款。Look for: price shall not exceed, minimum resale
+      price, pricing restrictions, price adjustment.
+    aliases: [pricing restriction, resale price, price control, price adjustment]
+    keywords: [price, pricing, resale, minimum price, maximum price]
+    category: commercial
+
+  - name: "Minimum Commitment"
+    short_desc: "Minimum commitment"
+    rich_desc: >
+      最低承诺条款。Look for: minimum commitment, minimum purchase,
+      minimum spend, take or pay, minimum volume guarantee.
+    aliases: [minimum purchase, take or pay, minimum volume, minimum spend]
+    keywords: [minimum, commitment, purchase, spend, take or pay]
+    category: commercial
+
+  - name: "Post-Termination Services"
+    short_desc: "Post-termination services"
+    rich_desc: >
+      终止后过渡服务条款。Look for: post-termination, transition services,
+      survival of obligations, after termination.
+    aliases: [transition services, post-termination obligations, survival clause]
+    keywords: [post-termination, transition, survive, survival, after termination]
+    category: term
+
+  - name: "Cure Period"
+    short_desc: "Cure period"
+    rich_desc: >
+      补救期条款。Look for: cure period, opportunity to cure, within
+      X days to cure, right to cure, grace period for breach.
+    aliases: [grace period, remedy period, right to cure, cure right]
+    keywords: [cure, remedy, grace period, opportunity to cure, breach]
+    category: term
+
+  - name: "Source Code Escrow"
+    short_desc: "Source code escrow"
+    rich_desc: >
+      源代码托管条款。Look for: source code escrow, escrow agent,
+      deposit of source code, code escrow.
+    aliases: [code escrow, software escrow, escrow deposit]
+    keywords: [source code escrow, escrow, deposit, source code, escrow agent]
+    category: ip
+
+  - name: "Perpetual License"
+    short_desc: "Perpetual license"
+    rich_desc: >
+      永久许可条款。Look for: perpetual license, perpetual right,
+      license in perpetuity, irrevocable license, perpetual term.
+    aliases: [irrevocable license, perpetual right, license in perpetuity, permanent license]
+    keywords: [perpetual, irrevocable, in perpetuity, forever, permanent]
+    category: ip

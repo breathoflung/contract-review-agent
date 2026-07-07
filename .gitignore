@@ -1,0 +1,29 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.venv3
+
+# Secrets
+.env
+
+# Model files (large, downloaded separately)
+models/
+
+# Runtime data
+data/app.db*
+data/checkpoints/
+data/qdrant_storage/
+data/cuad_qdrant*/
+data/reports/
+.pytest_cache/
+
+# System
+.DS_Store
+Thumbs.db

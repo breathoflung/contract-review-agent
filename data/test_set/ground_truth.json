@@ -1,0 +1,53 @@
+{
+  "description": "评估用 ground truth。标注了每份合同中已知的风险条款，用于计算 Precision/Recall/F1。",
+  "contracts": {
+    "C-001": {
+      "contract_type": "采购合同",
+      "known_risks": [
+        {"section_num": 2, "risk_type": "付款条件", "severity": "HIGH"},
+        {"section_num": 3, "risk_type": "验收标准", "severity": "MEDIUM"},
+        {"section_num": 4, "risk_type": "质保条款", "severity": "MEDIUM"},
+        {"section_num": 5, "risk_type": "知识产权", "severity": "HIGH"},
+        {"section_num": 6, "risk_type": "违约责任", "severity": "CRITICAL"},
+        {"section_num": 7, "risk_type": "争议解决", "severity": "LOW"}
+      ]
+    },
+    "C-002": {
+      "contract_type": "技术开发合同",
+      "known_risks": [
+        {"section_num": 1, "risk_type": "项目范围", "severity": "HIGH"},
+        {"section_num": 4, "risk_type": "验收标准", "severity": "CRITICAL"},
+        {"section_num": 5, "risk_type": "知识产权归属", "severity": "CRITICAL"},
+        {"section_num": 6, "risk_type": "数据安全", "severity": "HIGH"},
+        {"section_num": 2, "risk_type": "工期与里程碑", "severity": "MEDIUM"}
+      ]
+    },
+    "C-003": {
+      "contract_type": "采购合同",
+      "known_risks": [
+        {"section_num": 2, "risk_type": "价格条款", "severity": "MEDIUM"},
+        {"section_num": 5, "risk_type": "自动续约", "severity": "MEDIUM"},
+        {"section_num": 4, "risk_type": "违约责任", "severity": "LOW"}
+      ]
+    },
+    "C-004": {
+      "contract_type": "保密协议",
+      "known_risks": [
+        {"section_num": 2, "risk_type": "保密期限", "severity": "HIGH"},
+        {"section_num": 3, "risk_type": "竞业限制范围", "severity": "CRITICAL"},
+        {"section_num": 4, "risk_type": "竞业补偿标准", "severity": "HIGH"},
+        {"section_num": 5, "risk_type": "违约金合理性", "severity": "MEDIUM"}
+      ]
+    },
+    "C-005": {
+      "contract_type": "服务合同",
+      "known_risks": [
+        {"section_num": 2, "risk_type": "SLA条款", "severity": "HIGH"},
+        {"section_num": 4, "risk_type": "货损赔偿标准", "severity": "CRITICAL"},
+        {"section_num": 5, "risk_type": "自动续约", "severity": "MEDIUM"},
+        {"section_num": 6, "risk_type": "违约责任条款", "severity": "HIGH"},
+        {"section_num": 3, "risk_type": "滞纳金标准", "severity": "LOW"}
+      ]
+    }
+  }
+}

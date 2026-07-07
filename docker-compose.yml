@@ -1,0 +1,95 @@
+# docker-compose.yml
+# 智能合同审查 Agent — 完整服务栈
+#
+# 启动: docker compose up -d
+# 停止: docker compose down
+# 日志: docker compose logs -f app
+#
+# 服务说明:
+#   app        — FastAPI 应用（Agent 核心）
+#   db         — PostgreSQL 数据库（生产环境，替代 SQLite）
+#   qdrant     — Qdrant 向量库（语义检索）
+#   redis      — Redis 缓存（会话 & 限流）
+
+version: "3.9"
+
+services:
+  # ── 核心应用 ──
+  app:
+    build: .
+    container_name: contract-review-app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - DATABASE_URL=postgresql://contract:review@db:5432/contract_review
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_LOCAL_MODE=false
+      - LANGFUSE_ENABLED=${LANGFUSE_ENABLED:-false}
+      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:-}
+      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY:-}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data/contracts:/app/data/contracts:ro
+      - ./data/policies:/app/data/policies:ro
+      - app_reports:/app/data/reports
+    depends_on:
+      db:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── PostgreSQL 数据库 ──
+  db:
+    image: postgres:16-alpine
+    container_name: contract-review-db
+    environment:
+      POSTGRES_USER: contract
+      POSTGRES_PASSWORD: review
+      POSTGRES_DB: contract_review
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contract -d contract_review"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Qdrant 向量库 ──
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: contract-review-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  # ── Redis 缓存 ──
+  redis:
+    image: redis:7-alpine
+    container_name: contract-review-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+
+volumes:
+  pgdata:
+  qdrant_data:
+  redis_data:
+  app_reports:
